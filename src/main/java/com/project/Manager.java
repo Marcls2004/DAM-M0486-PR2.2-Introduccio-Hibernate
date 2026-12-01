@@ -15,6 +15,7 @@ public class Manager {
 
     private static SessionFactory factory;
 
+    // Inicialitza la fàbrica de sessions d'Hibernate registrant les entitats JPA
     public static void createSessionFactory() {
         try {
             Configuration configuration = new Configuration();
@@ -31,12 +32,14 @@ public class Manager {
         }
     }
 
+    // Tanca la connexió global d'Hibernate en finalitzar el programa
     public static void close() {
         if (factory != null) {
             factory.close();
         }
     }
 
+    // Insereix una nova ciutat a la base de dades
     public static Ciutat addCiutat(String nom, String pais, int poblacio) {
         Session session = factory.openSession();
         Transaction tx = null;
@@ -55,6 +58,7 @@ public class Manager {
         return result;
     }
 
+    // Insereix un nou ciutadà a la base de dades
     public static Ciutada addCiutada(String nom, String cognom, int edat) {
         Session session = factory.openSession();
         Transaction tx = null;
@@ -73,6 +77,7 @@ public class Manager {
         return result;
     }
 
+    // Actualitza les dades d'una ciutat i sincronitza la seva llista de ciutadans
     public static void updateCiutat(long ciutatId, String nom, String pais, int poblacio, Set<Ciutada> ciutadans) {
         Session session = factory.openSession();
         Transaction tx = null;
@@ -85,11 +90,13 @@ public class Manager {
                 ciutat.setPoblacio(poblacio);
 
                 if (ciutadans != null) {
+                    // Desvinculem els ciutadans anteriors abans d'assignar els nous
                     for (Ciutada oldC : ciutat.getCiutadans()) {
                         oldC.setCiutat(null);
                     }
                     ciutat.getCiutadans().clear();
 
+                    // Recuperem cada ciutadà actualitzat de la BD i el vinculem a la ciutat
                     for (Ciutada c : ciutadans) {
                         Ciutada managedCiutada = session.find(Ciutada.class, c.getCiutadaId());
                         if (managedCiutada != null) {
@@ -109,6 +116,7 @@ public class Manager {
         }
     }
 
+    // Actualitza les dades bàsiques d'un ciutadà existent
     public static void updateCiutada(long ciutadaId, String nom, String cognom, int edat) {
         Session session = factory.openSession();
         Transaction tx = null;
@@ -130,6 +138,7 @@ public class Manager {
         }
     }
 
+    // Recupera una ciutat pel seu ID juntament amb els seus ciutadans associats
     public static Ciutat getCiutatWithCiutadans(long ciutatId) {
         Session session = factory.openSession();
         Ciutat ciutat = null;
@@ -141,6 +150,7 @@ public class Manager {
         return ciutat;
     }
 
+    // Cerca qualsevol entitat pel seu identificador
     public static Object getById(Class<?> clazz, long id) {
         Session session = factory.openSession();
         Object obj = null;
@@ -152,6 +162,7 @@ public class Manager {
         return obj;
     }
 
+    // Elimina un registre de la base de dades segons la seva classe i ID
     public static void delete(Class<?> clazz, Serializable id) {
         Session session = factory.openSession();
         Transaction tx = null;
@@ -159,6 +170,7 @@ public class Manager {
             tx = session.beginTransaction();
             Object obj = session.find(clazz, id);
             if (obj != null) {
+                // Si esborrem una ciutat, deixem a null la referència dels seus ciutadans
                 if (obj instanceof Ciutat) {
                     Ciutat c = (Ciutat) obj;
                     for (Ciutada ciutada : c.getCiutadans()) {
@@ -177,6 +189,7 @@ public class Manager {
         }
     }
 
+    // Llista tots els registres d'una entitat aplicant un filtre WHERE opcional
     public static Collection<?> listCollection(Class<?> clazz, String where) {
         Session session = factory.openSession();
         List<?> result = null;
@@ -192,10 +205,12 @@ public class Manager {
         return result;
     }
 
+    // Sobrecàrrega per llistar tots els registres sense filtre WHERE
     public static Collection<?> listCollection(Class<?> clazz) {
         return listCollection(clazz, "");
     }
 
+    // Converteix una col·lecció d'entitats en un String formatat línia per línia
     public static String collectionToString(Class<?> clazz, Collection<?> collection) {
         StringBuilder txt = new StringBuilder();
         for (Object obj : collection) {
